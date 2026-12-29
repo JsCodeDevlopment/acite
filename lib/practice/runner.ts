@@ -1,6 +1,7 @@
 import { ExecutionTraceFileSchema } from '../content/schemas';
-import variant from '@jitl/quickjs-singlefile-browser-release-sync';
+import variant from '@jitl/quickjs-wasmfile-release-sync';
 import {
+  newVariant,
   newQuickJSWASMModuleFromVariant,
   shouldInterruptAfterDeadline,
 } from 'quickjs-emscripten-core';
@@ -8,7 +9,12 @@ import { transform } from 'sucrase';
 import type { Exercise } from './exercises';
 
 export type Report = { passed: number; total: number; error?: string };
-const engine = newQuickJSWASMModuleFromVariant(variant);
+// Keep the binary out of the JS minifier. Node uses the package's adjacent WASM file.
+const engine = newQuickJSWASMModuleFromVariant(
+  typeof self === 'undefined'
+    ? variant
+    : newVariant(variant, { wasmLocation: new URL('/quickjs-0.32.0.wasm', self.location.origin).href }),
+);
 function canonical(value: unknown, rule: Exercise['rule']): string {
   if (Array.isArray(value) && rule === 'groups')
     return JSON.stringify(value.map((group) => canonical(group, 'unordered')).sort());
