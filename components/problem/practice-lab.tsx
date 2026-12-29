@@ -1,6 +1,6 @@
 'use client';
 import { usePractice } from '@/hooks/use-practice';
-import { exercises, type Exercise } from '@/lib/practice/exercises';
+import type { Exercise } from '@/lib/practice/exercises';
 import { AlgorithmWalkthrough } from './algorithm-walkthrough';
 import { Button } from '@/components/ui/button';
 import { Play, Lightbulb } from 'lucide-react';
@@ -12,7 +12,7 @@ const levels = {
   mastered: 'Revisado sem dicas',
 };
 export function PracticeLab({ slug, exercise }: { slug: string; exercise?: Exercise }) {
-  const spec = exercise ?? exercises[slug];
+  const spec = exercise;
   return spec ? (
     <Editor slug={slug} spec={spec} />
   ) : (

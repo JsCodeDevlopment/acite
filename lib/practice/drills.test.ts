@@ -14,7 +14,6 @@ it('covers all guided exercises with valid frames', () => {
 });
 it('provides 100 unique drills with nonconstant results before review', () => {
   expect(new Set(drills.map((d) => d.slug)).size).toBe(100);
-  expect(drills.filter((d) => d.free)).toHaveLength(20);
   for (const d of drills) {
     const cases = drillSpec(d).cases;
     expect(cases.length).toBeGreaterThanOrEqual(5);

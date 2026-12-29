@@ -1,25 +1,21 @@
 import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, it, vi, expect } from 'vitest';
-import Page from '@/app/practice/[slug]/page';
-import { drills } from './drills';
+import { userHasPro } from '@/lib/billing/entitlements';
+import { isProblemUnlockedForUser } from '@/lib/billing/tiering';
+import { ProblemExercises } from '@/components/problem/problem-exercises';
+import { catalog, checkCatalog } from '../../scripts/practice-catalog';
+import type { Problem } from '@/lib/content/schemas';
+import { activityError } from './editorial';
 const account = vi.hoisted(() => ({
   logged: true,
   status: 'active',
   currentPeriodEnd: new Date(Date.now() + 86400000),
 }));
-vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
-vi.mock('@/lib/auth', () => ({
-  auth: { api: { getSession: async () => (account.logged ? { user: { id: 'student' } } : null) } },
-}));
 vi.mock('@/lib/db', () => ({
   db: { select: () => ({ from: () => ({ where: () => ({ limit: async () => [account] }) }) }) },
 }));
-vi.mock('@/components/auth/require-auth', () => ({
-  RequireAuth: ({ children }: { children: React.ReactNode }) =>
-    account.logged ? children : 'LOGIN',
-}));
-vi.mock('@/components/billing/upgrade-prompt', () => ({ UpgradePrompt: () => 'UPGRADE' }));
+vi.mock('@/components/markdown/markdown-article', () => ({ MarkdownArticle: () => null }));
 vi.mock('@/components/problem/practice-lab', () => ({
   PracticeLab: ({ exercise }: { exercise: { cases: unknown[] } }) =>
     exercise.cases.length ? 'EDITOR' : 'EMPTY',
@@ -41,10 +37,29 @@ it.each([
       status,
       currentPeriodEnd: new Date(Date.now() + days * 86400000),
     });
-    const html = renderToStaticMarkup(
-      await Page({ params: Promise.resolve({ slug: drills[index].slug }) }),
+    const allowed = isProblemUnlockedForUser(
+      index === 0 ? 'free' : 'pro',
+      await userHasPro(logged ? 'student' : undefined),
     );
+    const problem = { meta: { slug: 'two-sum' }, activities: catalog.get('two-sum') } as Problem;
+    const html = !logged
+      ? 'LOGIN'
+      : allowed
+        ? renderToStaticMarkup(
+            React.createElement(ProblemExercises, { problem, selected: 'pratica-pares-iguais' }),
+          )
+        : 'UPGRADE';
+    if (logged && allowed) expect(html).toContain('aria-current="page"');
     expect(html).toContain(expected);
     if (expected !== 'EDITOR') expect(html).not.toContain('EDITOR');
   },
 );
+
+it('validates all activities and new solutions', async () => {
+  await checkCatalog();
+});
+it('rejects broken tests and duplicate ids', () => {
+  const a = catalog.get('two-sum')![0];
+  expect(activityError([a, a])).toBeTruthy();
+  expect(activityError([{ ...a, tests: '[]' }])).toBeTruthy();
+});

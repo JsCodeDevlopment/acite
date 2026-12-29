@@ -193,6 +193,7 @@ export interface Solution {
 }
 
 export interface Problem {
+  activities?: import('../practice/editorial').Activity[];
   meta: ProblemMeta;
   /** Markdown of description.md (rendered HTML). */
   descriptionHtml: string;

@@ -1,5 +1,6 @@
 'use server';
 
+import {activityError} from '@/lib/practice/editorial';
 import { auth } from '@/lib/auth';
 import { revalidateContentPaths } from '@/lib/content/revalidate';
 import { SYSTEM_TYPES } from '@/lib/content/schemas';
@@ -414,6 +415,8 @@ export async function createContent(params: {
     }
   }
 
+  const invalid = params.type==='problem' && activityError(params.metadata.activities);
+  if (invalid) return { error: invalid };
   // Verificar colisão de slug+type
   const existing = await db
     .select({ id: contents.id })
@@ -496,6 +499,8 @@ export async function updateContent(
     }
 
     const hash = sha256(params.body + JSON.stringify(params.metadata));
+    const invalid = existing.type==='problem' && activityError(params.metadata.activities);
+    if (invalid) return { error: invalid };
     const newStatus = params.publish ? 'PUBLISHED' : existing.status;
 
     const access = (params.metadata.access as 'free' | 'pro') || existing.access;
@@ -987,6 +992,8 @@ export async function importContent(params: {
     .where(and(eq(contents.slug, params.slug), eq(contents.type, params.type as never)))
     .limit(1);
 
+  const invalid = params.type==='problem' && activityError(params.meta.activities);
+  if (invalid) return { error: invalid };
   const hash = sha256(params.body + JSON.stringify(params.meta));
   const access = (params.meta.access as 'free' | 'pro') || 'free';
   const status = params.publish ? 'PUBLISHED' : 'DRAFT';

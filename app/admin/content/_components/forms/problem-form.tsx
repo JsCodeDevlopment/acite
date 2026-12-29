@@ -8,6 +8,8 @@ import {
   EditorSolution,
 } from "../types";
 import { FormField, TextInput, SelectInput, NumberInput } from "../form-elements";
+import {ActivityEditor} from '../activity-editor';
+import type {Activity} from '@/lib/practice/editorial';
 import { MarkdownEditor } from "../markdown-editor";
 import { MetadataPreview } from "../metadata-preview";
 import { SolutionsList } from "../solutions-editor";
@@ -56,9 +58,10 @@ export function ProblemForm({
       if (parsed.slug) setSlug(parsed.slug);
       if (parsed.body) setBody(parsed.body);
       
-      const importedMeta = parsed.meta || {};
+      const importedMeta = parsed.meta || parsed.metadata || {};
       setMeta({
         ...meta,
+        activities: importedMeta.activities ?? parsed.activities ?? meta.activities,
         difficulty: importedMeta.difficulty || meta.difficulty,
         access: importedMeta.access || meta.access,
         hasBespokeVisualizer: parsed.hasBespokeVisualizer ?? importedMeta.hasBespokeVisualizer ?? meta.hasBespokeVisualizer,
@@ -254,6 +257,7 @@ export function ProblemForm({
       {/* Description body */}
       <MarkdownEditor value={body} onChange={setBody} contentType="problem" />
 
+      <ActivityEditor items={(meta.activities as Activity[])??[]} onChange={activities=>setMeta({...meta,activities})}/>
       {/* Solutions list */}
       <SolutionsList
         solutions={(meta.solutions as EditorSolution[]) || []}

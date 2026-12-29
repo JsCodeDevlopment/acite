@@ -1,3 +1,4 @@
+import {readActivities} from '../practice/editorial';
 import { prerequisites, studyExamples, systemsTrack } from './study-path';
 /**
  * ContentRepository — camada de abstração para leitura de conteúdo.
@@ -292,6 +293,7 @@ class DbContentRepository implements ContentRepository {
         access: row.access as ContentAccess,
       },
       descriptionHtml: renderMarkdown(row.body),
+      activities: meta.activities===undefined?undefined:readActivities(meta.activities),
       solutions: ((meta.solutions as Record<string, unknown>[]) ?? []).map((s) => {
         const sMeta = (s.meta || {}) as Record<string, unknown>;
         return {

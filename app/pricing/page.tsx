@@ -50,7 +50,7 @@ export default async function PricingPage() {
   const tracks = await inventory.getAllStudyTracks();
   function perk(label: string | null, pro: boolean) {
     const count = (type: string) => (counts.free[type] ?? 0) + (pro ? counts.pro[type] ?? 0 : 0);
-    if (/problemas de algorit/i.test(label ?? '')) return count('problem') + ' problemas guiados e ' + (pro ? 100 : 20) + ' exercícios curtos' + (pro ? ' no total' : '');
+    if (/problemas de algorit/i.test(label ?? '')) return count('problem') + ' problemas de algoritmos e estruturas de dados' + (pro ? ' no total' : '');
     if (/guias teóricos/i.test(label ?? '')) return count('concept') + ' guias de conceitos' + (pro ? ' no total' : '');
     if (/^\d+ tri(las|lhas)/i.test(label ?? '')) return tracks.length + ' trilhas de estudo com etapas gratuitas e Pro';
     if (/artigos de conhecimentos/i.test(label ?? '')) return count('engineering-work') + ' artigos de engenharia de software';

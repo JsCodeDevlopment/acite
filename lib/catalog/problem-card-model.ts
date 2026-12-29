@@ -7,6 +7,7 @@ export type ProblemsCatalogProblem = Pick<
   'slug' | 'title' | 'difficulty' | 'categories' | 'tags' | 'estimatedMinutes' | 'recommendedOrder'
 > & {
   solutionCount: number;
+  activityCount: number;
   excerpt: string;
   access: Problem['meta']['access'];
 };
@@ -22,6 +23,7 @@ export function problemToCatalogModel(p: Problem): ProblemsCatalogProblem {
     estimatedMinutes: p.meta.estimatedMinutes,
     recommendedOrder: p.meta.recommendedOrder ?? undefined,
     solutionCount: p.solutions.length,
+    activityCount: p.activities?.length ?? 0,
     excerpt: plain.length > 220 ? `${plain.slice(0, 220)}…` : plain,
     access: getProblemAccess(p.meta),
   };

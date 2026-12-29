@@ -5,7 +5,7 @@ import { loadProgressBlob, PROGRESS_STORAGE_KEY } from '@/lib/progress/local-pro
 import type { ProblemsCatalogProblem } from '@/lib/catalog/problem-card-model';
 import { categoryLabelPt } from '@/lib/catalog/category-labels';
 
-export function listen(notify: () => void) {
+function listen(notify: () => void) {
   window.addEventListener('algoria-progress', notify);
   window.addEventListener('storage', notify);
   return () => {
@@ -13,7 +13,7 @@ export function listen(notify: () => void) {
     window.removeEventListener('storage', notify);
   };
 }
-export function snapshot() {
+function snapshot() {
   try {
     return localStorage.getItem(PROGRESS_STORAGE_KEY) ?? '';
   } catch {
@@ -46,9 +46,7 @@ export function PracticeSummary({ problems }: { problems: ProblemsCatalogProblem
               : 'Abra um problema e escolha Praticar para testar seu código TypeScript ou JavaScript.'}
           </p>
         </div>
-        <Link className="text-sm font-semibold underline underline-offset-4" href="/practice">
-          100 exercícios por tema →
-        </Link>
+
         {next && (
           <Link
             className="bg-indigo-600 px-4 py-2 text-sm text-white font-semibold"

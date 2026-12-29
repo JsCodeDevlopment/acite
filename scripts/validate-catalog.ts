@@ -1,3 +1,4 @@
+import { activitySpec } from '../lib/practice/editorial';
 import { translatedSteps } from '../lib/content/translated-steps';
 import { getContentRepository } from '../lib/content/content-repository';
 import { pool } from '../lib/db';
@@ -25,6 +26,8 @@ async function validate() {
     simulated = 0;
   for (const problem of problems) {
     const { slug, prerequisites, examples, access } = problem.meta;
+    const main = problem.activities?.find((a) => a.id === 'principal');
+    const spec = main ? activitySpec(main) : exercises[slug];
     if (!examples.length || !problem.descriptionHtml.trim())
       errors.push(slug + ' sem enunciado ou exemplos');
     for (const key of prerequisites) {
@@ -49,8 +52,8 @@ async function validate() {
         const source = code.split('\n');
         if (!annotations.length || annotations.some((a) => !source[a.line - 1]?.trim()))
           errors.push(id + ' · ' + lang + ' com anotações incompatíveis');
-        if (lines && sol.meta.simulatorCode && exercises[slug]) {
-          for (const [args] of exercises[slug].cases) {
+        if (lines && sol.meta.simulatorCode && spec) {
+          for (const [args] of spec.cases) {
             const steps = await simulate(sol.meta.simulatorCode, args);
             for (const step of steps)
               if (!source[lines[step.line] - 1]?.trim())
@@ -58,7 +61,7 @@ async function validate() {
           }
         }
       }
-      const spec = exercises[slug];
+
       if (!spec) {
         console.warn(id + ' sem laboratório');
         continue;

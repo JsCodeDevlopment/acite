@@ -9,14 +9,17 @@ Com Pro, abra /tracks/algoritmos-em-producao e selecione Top K. O exercício tra
 ## Conteúdo
 
 - O banco é a fonte editorial. As adaptações de leitura em lib/content/study-path.ts não gravam alterações. Corrija dados legados no admin e remova as respectivas adaptações depois de validar.
-- Para adicionar prática, cadastre a assinatura, a dica, a pergunta de produção e os casos em lib/practice/exercises.ts. O último é adicional na revisão. O exercício normal usa os demais. O primeiro fica visível. Os objetos de teste são locais e não servem para certificação.
 - Rode pnpm validate:content com DATABASE_URL apontando para o catálogo a conferir. O comando lê publicações e verifica referências, exemplos presentes, cobertura das trilhas, anotações canônicas, soluções TypeScript e sincronização das traduções e formato das simulações. Não atesta a equivalência semântica das traduções nem a complexidade assintótica. Em CI a base efêmera tem um exercício sintético.
 - Rode pnpm test e pnpm build. O arquivo scripts/validate-content.ts é o verificador antigo de arquivos, disponível por pnpm validate:legacy.
 - A avaliação usa Sucrase para remover tipos e QuickJS em Web Worker. Não executa testes de compilação TypeScript. Os rascunhos ficam em sessionStorage. Resultados e agenda usam o formato de progresso existente. O intervalo avança após sucesso sem dica em revisão vencida. Contadores de prática não comprovam autoria nem ausência de consultas externas.
 
-## Prática por tema
+## Exercícios de cada problema
 
-Em /practice há 100 exercícios curtos em dez módulos, separados dos 20 problemas guiados. Os dois primeiros de cada módulo são gratuitos. O servidor verifica a assinatura antes de montar os casos do exercício Pro. Os gabaritos executáveis ficam em lib/practice/drills.ts. O navegador recebe entradas e saídas para correção local.
+No painel Admin, abra Conteúdo, edite um problema e use “Exercícios da aba Praticar”. O exercício principal aproveita o enunciado do problema se o seu Markdown ficar em branco. Nas variações, preencha o Markdown, a assinatura, a dica e os testes. Cada par JSON guarda uma lista de argumentos e a saída esperada. Por exemplo, para uma função que soma o vetor, use [[[[2,3]],5],[[[]],0]]. O primeiro teste é visível e o último fica para revisão.
+
+A fonte editorial é metadata.activities em contents. O acesso é o do problema. Os IDs das variações preservam os rascunhos e as revisões mesmo depois de alterar o título. O endereço antigo /practice redireciona ao catálogo. Links antigos de exercícios redirecionam para o problema correspondente.
+
+Os arquivos scripts/practice-catalog.ts e scripts/practice-problems.ts servem à importação inicial, não à edição cotidiana. O comando node --env-file=.env --import tsx scripts/import-practice.ts simula a migração do catálogo original e desfaz a transação. A opção --publish grava a migração. Não execute para atualizar exercícios já editados.
 
 O editor executa JavaScript e TypeScript sem verificação estática de tipos. Em Guiado, o aluno estima tempo e espaço da estratégia descrita. A pergunta não mede o código enviado. Os exemplos passo a passo são fixos, exceto os laboratórios de Two Sum e Top K.
 

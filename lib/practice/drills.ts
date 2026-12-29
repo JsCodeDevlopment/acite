@@ -1012,7 +1012,6 @@ function dist(x: number[], start: number) {
 }
 export const drills = units.flatMap(([topic, context, inputs, tasks], index) =>
   tasks.map(([slug, goal, hint, solve], order) => ({
-    free: order < 2,
     topic,
     context,
     goal,

@@ -1,5 +1,5 @@
 import { primers } from '@/lib/content/study-path';
-import { PracticeLab } from '@/components/problem/practice-lab';
+import { ProblemExercises } from '@/components/problem/problem-exercises';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
@@ -75,6 +75,7 @@ export default async function ProblemPage({ params, searchParams }: { params: Pr
   const hasPro = await userHasPro(session?.user?.id);
   const access = getProblemAccess(problem.meta);
   const strategiesLocked = !isProblemUnlockedForUser(access, hasPro);
+  const {practice}=await searchParams;
   const adjacent = await getAdjacentProblems(slug);
 
   const prereqs = (
@@ -237,8 +238,8 @@ export default async function ProblemPage({ params, searchParams }: { params: Pr
         <>
           <DailyChallengeTabVisit tab="statement" />
           <ProblemStudyTabs
-            initialPractice={(await searchParams).practice === "1"}
-            practice={<PracticeLab key={slug} slug={slug} />}
+            initialPractice={!!practice}
+            practice={session?.user ? <ProblemExercises problem={problem} selected={practice}/> : null}
             statement={statement}
             strategies={strategies}
           />

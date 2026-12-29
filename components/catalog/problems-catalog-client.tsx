@@ -237,6 +237,7 @@ export function ProblemsCatalogClient({ problems }: Props) {
                   </CardTitle>
                   <CardDescription className="flex items-center gap-2 mt-2 font-mono text-[10px] uppercase">
                     <span>{p.solutionCount} soluções</span>
+                    {p.activityCount>0 && <span>{p.activityCount} {p.activityCount===1?'exercício':'exercícios'}</span>}
                     <span className="h-1 w-1 bg-primary" />
                     <Clock className="h-3 w-3" /> {p.estimatedMinutes}m
                   </CardDescription>
