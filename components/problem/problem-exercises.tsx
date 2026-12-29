@@ -40,8 +40,13 @@ export function ProblemExercises({ problem, selected }: { problem: Problem; sele
       <MarkdownArticle
         key={key + '-body'}
         html={current.body ? renderMarkdown(current.body) : problem.descriptionHtml}
-        className="prose dark:prose-invert max-w-none"
+        className="prose dark:prose-invert max-w-none break-words"
       />
+      {current.reference && (
+        <p className="text-sm text-muted-foreground">
+          Abra a aba <strong>Soluções</strong> para acompanhar esta variação passo a passo.
+        </p>
+      )}
       <PracticeLab key={key} slug={key} exercise={activitySpec(current)} />
     </div>
   );

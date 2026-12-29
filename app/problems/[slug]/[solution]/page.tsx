@@ -1,3 +1,4 @@
+import {activitySpec} from '@/lib/practice/editorial';
 import { translatedSteps } from "@/lib/content/translated-steps";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
@@ -132,6 +133,8 @@ export default async function SolutionPage({
 
   const {annotations:playerAnnotations,lines:lineMap} = translatedSteps(solution,resolvedLang);
   const lineSynced = playerAnnotations.length > 0;
+  const main=problem.activities?.find(a=>a.id==='principal')
+  const demo=main&&lineSynced?{code:solution.codeByLanguage.typescript??'',args:activitySpec(main).cases[0][0],mutate:main.rule==='mutate'}:undefined
   const readOnlyExplanationMd = lineSynced
     ? undefined
     : LANGUAGE_READ_ONLY_PANEL_MD;
@@ -159,7 +162,7 @@ export default async function SolutionPage({
   if (!unlocked) {
     return (
       <RequireAuth>
-        <div className="mx-auto max-w-7xl px-6 py-16">
+        <div className="mx-auto w-full min-w-0 max-w-7xl px-6 py-16">
           <Button
             asChild
             variant="outline"
@@ -183,7 +186,7 @@ export default async function SolutionPage({
   return (
     <RequireAuth>
       <DailyChallengeTabVisit tab={`solution:${solutionSlug}`} />
-      <div className="mx-auto max-w-7xl px-6 py-8">
+      <div className="mx-auto w-full min-w-0 max-w-7xl px-6 py-8">
       <JsonLdScript
         data={learningResourceJsonLd({
           name: `${problem.meta.title}: ${solution.meta.name}`,
@@ -259,11 +262,12 @@ export default async function SolutionPage({
 
       <DynamicPlayerWrapper key={[slug,solutionSlug,resolvedLang].join("/")}
         lines={lines}
+        demo={demo}
         lineMap={lineMap}
         annotations={playerAnnotations}
         conceptTitles={conceptTitles}
         readOnlyExplanationMd={readOnlyExplanationMd}
-        executionTrace={lineSynced ? (solution.executionTrace ?? []) : []}
+        executionTrace={lineSynced && Array.isArray(solution.executionTrace) ? solution.executionTrace : []}
         problemSlug={problem.meta.slug}
         solutionSlug={solutionSlug}
         simulatorCode={lineSynced ? solution.meta.simulatorCode : undefined}

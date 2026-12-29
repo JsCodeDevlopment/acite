@@ -1,3 +1,4 @@
+import type { Demo } from '@/lib/practice/visual';
 import { useEffect, useRef, useState } from 'react';
 import type { ExecutionTraceStep } from '@/lib/content/schemas';
 import { getSimulator } from '@/lib/simulators';
@@ -7,6 +8,7 @@ export function useSimulation(
   solutionSlug: string,
   source?: string,
   lineMap?: Record<number, number>,
+  demo?: Demo,
 ) {
   const [trace, setTrace] = useState<ExecutionTraceStep[]>();
   const [message, notify] = useState('');
@@ -23,7 +25,7 @@ export function useSimulation(
       cancel.current();
       notify('Simulação interrompida. Confira a entrada ou tente uma amostra menor.');
     }
-    if (!source) {
+    if (!source && !demo) {
       const legacy = getSimulator(problemSlug, solutionSlug);
       if (legacy) setTrace(legacy(...args));
       else fail();
@@ -55,7 +57,7 @@ export function useSimulation(
             : data,
         );
       };
-      worker.postMessage({ source, args });
+      worker.postMessage({ source, args, demo });
     } catch {
       fail();
     }

@@ -11,6 +11,7 @@ const entry = z
     production: z.string(),
     rule: z.enum(['unordered', 'mutate', 'groups']).optional(),
     tests: z.string(),
+    reference:z.string().max(16000).optional(),
   })
   .superRefine((item, ctx) => {
     if (item.id !== 'principal' && !item.body.trim())

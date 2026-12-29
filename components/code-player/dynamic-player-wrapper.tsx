@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useEffectEvent } from 'react';
+import type { Demo } from '@/lib/practice/visual';
 import { Example, ExecutionTraceStep, LineAnnotation } from '@/lib/content/schemas';
 import { HighlightedLine } from '@/lib/content/shiki';
 import { useSimulation } from '@/hooks/use-simulation';
@@ -8,7 +10,8 @@ import { DynamicInputForm } from './dynamic-input-form';
 import { hasBespokeVisualizer } from './visualizers';
 
 interface Props {
-  lineMap?: Record<number,number>;
+  demo?: Demo;
+  lineMap?: Record<number, number>;
   lines: HighlightedLine[];
   annotations: LineAnnotation[];
   conceptTitles: Record<string, string>;
@@ -27,14 +30,24 @@ export function DynamicPlayerWrapper(props: Props) {
     props.solutionSlug,
     props.simulatorCode,
     props.lineMap,
+    props.demo,
   );
+  const startExample = useEffectEvent(() => {
+    if (props.demo) run(...props.demo.args);
+  });
+  useEffect(() => {
+    startExample();
+  }, [props.demo]);
   const isBespoke = hasBespokeVisualizer(props.problemSlug);
   return (
     <div className="flex flex-col">
       {isBespoke && !props.readOnlyExplanationMd && (
         <DynamicInputForm
           onRun={run}
-          onReset={reset}
+          onReset={() => {
+            reset();
+            if (props.demo) run(...props.demo.args);
+          }}
           problemSlug={props.problemSlug}
           examples={props.examples}
         />
@@ -48,7 +61,7 @@ export function DynamicPlayerWrapper(props: Props) {
       <CodePlayer
         {...props}
         executionTrace={trace || props.executionTrace}
-        autoPlay={!!trace || props.autoPlay}
+        autoPlay={props.autoPlay}
       />
     </div>
   );

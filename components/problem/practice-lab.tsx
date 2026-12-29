@@ -64,11 +64,11 @@ function Editor({ slug, spec }: { slug: string; spec: Exercise }) {
       {mode === 'Guiado' && <AlgorithmWalkthrough slug={slug} />}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="min-w-0 border border-border">
-          <div className="bg-slate-900 px-4 py-3 text-xs font-mono text-slate-300">
+          <div className="bg-muted px-4 py-3 text-xs font-mono text-foreground border-b">
             <label>
               Linguagem{' '}
               <select
-                className="border border-slate-600 bg-slate-950 text-white p-2"
+                className="border border-border bg-background text-foreground p-2"
                 value={lab.language}
                 disabled={busy}
                 onChange={(e) =>
@@ -88,7 +88,7 @@ function Editor({ slug, spec }: { slug: string; spec: Exercise }) {
             value={lab.code}
             onChange={(e) => lab.update(e.target.value)}
             maxLength={16000}
-            className="block min-h-80 w-full resize-y bg-slate-950 text-indigo-100 p-4 font-mono text-sm leading-6 focus:outline-indigo-400"
+            className="block min-h-80 w-full resize-y bg-background text-foreground caret-primary p-4 font-mono text-sm leading-6 focus:outline-indigo-400"
             onKeyDown={(e) => {
               if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && (!exam || lab.seconds > 0)) {
                 e.preventDefault();
@@ -118,7 +118,7 @@ function Editor({ slug, spec }: { slug: string; spec: Exercise }) {
             )}
           </div>
         </div>
-        <aside className="border border-border p-5 space-y-4">
+        <aside className="min-w-0 break-words border border-border p-5 space-y-4">
           <h3 className="font-bold">Exemplo de teste</h3>
           <p className="text-sm text-muted-foreground">
             Argumentos na ordem da função

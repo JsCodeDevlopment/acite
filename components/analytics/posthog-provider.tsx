@@ -1,106 +1,81 @@
 'use client';
-
-import { useEffect, useRef, Suspense } from 'react';
-import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useEffect } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
 import posthog from 'posthog-js';
-import { PostHogProvider, usePostHog } from 'posthog-js/react';
 
-const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-const host =
-  process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim() ||
-  process.env.POSTHOG_HOST?.trim() ||
-  'https://eu.i.posthog.com';
+const key = process.env.NEXT_PUBLIC_POSTHOG_KEY?.trim();
+const host = process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim() || 'https://us.i.posthog.com';
+let active = false;
+let initialized = false;
+let previous: string | undefined;
 
-/** 
- * Componente para capturar mudanças de página no Next.js App Router.
- * Precisa estar envolto em Suspense.
- */
-function PostHogPageView(): null {
+function accepted() {
+  try {
+    return window.localStorage.getItem('algoria-cookie-consent') === 'accepted';
+  } catch {
+    return false;
+  }
+}
+function PageViews() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const ph = usePostHog();
-
+  const params = useSearchParams();
   useEffect(() => {
-    if (pathname && ph) {
-      let url = window.origin + pathname;
-      if (searchParams.toString()) {
-        url = url + `?${searchParams.toString()}`;
+    if (!key || !pathname) return;
+    function sync() {
+      if (!accepted()) {
+        if (active) posthog.opt_out_capturing();
+        active = false;
+        previous = undefined;
+        return;
       }
-      ph.capture('$pageview', {
-        '$current_url': url,
-      });
+      if (!initialized) {
+        posthog.init(key!, {
+          api_host: host,
+          persistence: 'localStorage',
+          autocapture: true,
+          capture_pageview: false,
+          capture_performance: true,
+          disable_surveys: true,
+          disable_session_recording: true,
+          opt_out_capturing_by_default: true,
+        });
+        initialized = true;
+      }
+      if (!active) {
+        if (posthog.has_opted_out_capturing()) posthog.opt_in_capturing();
+        active = true;
+      }
+      const url = window.origin + pathname + (params.size ? '?' + params.toString() : '');
+      if (previous !== url) {
+        posthog.capture('$pageview', { $current_url: url });
+        previous = url;
+      }
     }
-  }, [pathname, searchParams, ph]);
-
+    sync();
+    window.addEventListener('algoria-cookie-consent-updated', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('algoria-cookie-consent-updated', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, [pathname, params]);
   return null;
 }
-
-/** Provedor de Analytics: Captura acessos, cliques e performance com consentimento da LGPD. */
 export function AlgoriaPostHogProvider({ children }: { children: React.ReactNode }) {
-  const didInit = useRef(false);
-
-  useEffect(() => {
-    if (!key || typeof window === 'undefined' || didInit.current) return;
-    didInit.current = true;
-
-    // Verificar consentimento prévio do usuário
-    const consent = localStorage.getItem('algoria-cookie-consent');
-    const isAccepted = consent === 'accepted';
-
-    posthog.init(key, {
-      api_host: host,
-      persistence: 'localStorage',
-      autocapture: true, // Captura cliques e interações de quem consentiu
-      capture_pageview: false, // Desativado aqui para usar o PostHogPageView (evita duplicados no Next.js)
-      capture_performance: true,
-      opt_out_capturing_by_default: true, // LGPD Compliance: inicia bloqueado por padrão (opt-out por default)
-      disable_surveys: true, // Reduz tamanho de JS no mobile e desktop desativando o script de pesquisas
-      disable_session_recording: true, // Desativa gravação de sessão economizando CPU e requests
-    });
-
-    if (isAccepted) {
-      posthog.opt_in_capturing();
-    } else {
-      posthog.opt_out_capturing();
-    }
-
-    // Ouvir alterações dinâmicas de consentimento em tempo real (disparadas pelo CookieBanner)
-    const handleConsentChange = () => {
-      const currentConsent = localStorage.getItem('algoria-cookie-consent');
-      if (currentConsent === 'accepted') {
-        posthog.opt_in_capturing();
-      } else {
-        posthog.opt_out_capturing();
-      }
-    };
-
-    window.addEventListener('algoria-cookie-consent-updated', handleConsentChange);
-    
-    return () => {
-      window.removeEventListener('algoria-cookie-consent-updated', handleConsentChange);
-    };
-  }, []);
-
-  if (!key) {
-    return <>{children}</>;
-  }
-
   return (
-    <PostHogProvider client={posthog}>
-      <Suspense fallback={null}>
-        <PostHogPageView />
-      </Suspense>
+    <>
+      {key && (
+        <Suspense fallback={null}>
+          <PageViews />
+        </Suspense>
+      )}
       {children}
-    </PostHogProvider>
+    </>
   );
 }
-
-/** Helper para capturar eventos manuais específicos (ex: checkout_success) */
-export function analyticsCapture(event: string, props?: Record<string, unknown>): void {
-  if (!key || typeof window === 'undefined') return;
+export function analyticsCapture(event: string, props?: Record<string, unknown>) {
+  if (!active || !accepted()) return;
   try {
     posthog.capture(event, props);
-  } catch {
-    /* ignorar */
-  }
+  } catch {}
 }

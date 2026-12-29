@@ -1,3 +1,4 @@
+import { visualize } from '../lib/practice/visual';
 import { activitySpec } from '../lib/practice/editorial';
 import { translatedSteps } from '../lib/content/translated-steps';
 import { getContentRepository } from '../lib/content/content-repository';
@@ -22,12 +23,35 @@ async function validate() {
     for (const slug of track.problemSlugs) {
       if (!problems.some((p) => p.meta.slug === slug)) errors.push(track.slug + ' → ' + slug);
     }
+  let visual = 0,
+    variants = 0;
   let checked = 0,
     simulated = 0;
   for (const problem of problems) {
     const { slug, prerequisites, examples, access } = problem.meta;
     const main = problem.activities?.find((a) => a.id === 'principal');
     const spec = main ? activitySpec(main) : exercises[slug];
+    for (const a of problem.activities ?? []) {
+      if (a.id === 'principal') continue;
+      if (!a.reference) {
+        errors.push(a.id + ' sem solução');
+        continue;
+      }
+      const exercise = activitySpec(a);
+      const result = await runExercise(a.reference, exercise, true, 'javascript');
+      const steps = await visualize({
+        code: a.reference,
+        args: exercise.cases[0][0],
+        entry: exercise.signature.split('(')[0],
+      });
+      if (
+        result.error ||
+        steps.length < 2 ||
+        steps.at(-1)?.snapshot.scalars?.Resultado !== String(exercise.cases[0][1])
+      )
+        errors.push(a.id + ' divergência visual');
+      else variants++;
+    }
     if (!examples.length || !problem.descriptionHtml.trim())
       errors.push(slug + ' sem enunciado ou exemplos');
     for (const key of prerequisites) {
@@ -74,6 +98,16 @@ async function validate() {
           errors.push(id + ' · simulador ' + String(err).slice(0, 160));
         }
       }
+      try {
+        const steps = sol.meta.simulatorCode
+          ? await simulate(sol.meta.simulatorCode, spec.cases[0][0])
+          : await visualize({ code: ts, args: spec.cases[0][0], mutate: spec.rule === 'mutate' });
+        if (steps.length < 2 || steps.some((s) => !ts.split('\n')[s.line - 1]?.trim()))
+          throw Error('linha inválida');
+        visual++;
+      } catch (e) {
+        errors.push(id + ' visual ' + String(e));
+      }
       const name = spec.signature.split('(')[0];
       const alias = ts.match(/function\s+(\w+)\s*\(/)?.[1];
       const trie = slug === 'autocomplete-trie' && ts.includes('class AutocompleteSystem');
@@ -107,6 +141,7 @@ async function validate() {
       simulated +
       ' simuladores verificados.',
   );
+  console.log({ visual, variants });
   for (const e of errors) console.error(e);
   if (errors.length) process.exitCode = 1;
 }

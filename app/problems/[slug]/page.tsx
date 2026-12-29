@@ -1,3 +1,4 @@
+import {VariationSolution} from '@/components/problem/variation-solution'
 import { primers } from '@/lib/content/study-path';
 import { ProblemExercises } from '@/components/problem/problem-exercises';
 import Link from 'next/link';
@@ -156,9 +157,11 @@ export default async function ProblemPage({ params, searchParams }: { params: Pr
     </>
   );
 
+  const variation=problem.activities?.find(a=>a.id===practice&&a.id!=='principal')
   const strategies = (
     <section>
-      <h2 className="text-xl font-semibold tracking-tight mb-2">Escolhe uma estratégia</h2>
+      {variation?.reference&&session?.user&&<VariationSolution key={variation.id} activity={variation}/>}
+      <h2 className="text-xl font-semibold tracking-tight mb-2">Estratégias do problema principal · {problem.meta.title}</h2>
       <p className="text-zinc-600 dark:text-zinc-400 mb-6 text-sm">
         Recomendamos começar pela <span className="font-medium">Brute-force</span> para construires intuição, e
         depois passar pela solução <span className="font-medium">mais eficiente</span> para veres o ganho real.
@@ -197,7 +200,7 @@ export default async function ProblemPage({ params, searchParams }: { params: Pr
 
   return (
     <RequireAuth>
-      <div className="mx-auto max-w-7xl px-6 py-12">
+      <div className="mx-auto w-full min-w-0 max-w-7xl px-6 py-12">
         <JsonLdScript
         data={learningResourceJsonLd({
           name: problem.meta.title,

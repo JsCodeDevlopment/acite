@@ -24,7 +24,7 @@ export function ProblemStudyTabs({ initialPractice, practice, statement, strateg
   };
 
   return (
-    <Tabs defaultValue={initialPractice ? "practice" : "statement"} className="w-full" onValueChange={handleValueChange}>
+    <Tabs defaultValue={initialPractice ? "practice" : "statement"} className="w-full min-w-0" onValueChange={handleValueChange}>
       <TabsList className="flex w-full flex-wrap h-auto gap-1 p-1">
         <TabsTrigger value="statement" className="flex-1 min-w-[8rem]">
           Enunciado
@@ -34,11 +34,11 @@ export function ProblemStudyTabs({ initialPractice, practice, statement, strateg
           Soluções
         </TabsTrigger>
       </TabsList>
-      <TabsContent value="statement" className="mt-6">
+      <TabsContent value="statement" className="mt-6 min-w-0">
         {statement}
       </TabsContent>
-      <TabsContent value="practice" className="mt-6">{practice}</TabsContent>
-      <TabsContent value="strategies" className="mt-6">
+      <TabsContent value="practice" className="mt-6 min-w-0">{practice}</TabsContent>
+      <TabsContent value="strategies" className="mt-6 min-w-0">
         {strategies}
       </TabsContent>
     </Tabs>

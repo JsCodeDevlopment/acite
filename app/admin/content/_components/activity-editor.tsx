@@ -37,6 +37,17 @@ export function ActivityEditor({
                   />
                 </label>
               ))}
+              {a.id !== 'principal' && (
+                <label className="block">
+                  Solução visual em JavaScript
+                  <textarea
+                    rows={8}
+                    className={field}
+                    value={a.reference ?? ''}
+                    onChange={(e) => set({ reference: e.target.value })}
+                  />
+                </label>
+              )}
               <MarkdownEditor value={a.body} onChange={(body) => set({ body })} />
               <label className="block">
                 Dica
