@@ -8,7 +8,8 @@ export function getProblemSlugsDueForReview(blob: ProgressBlob, minDays: number,
   const threshold = minDays * MS_PER_DAY;
   const out: string[] = [];
   for (const [slug, st] of Object.entries(blob.problems)) {
-    const iso = st.markedCompleteAt;
+    if (st.practice && Date.parse(st.practice.next) > nowMs) continue;
+    const iso = st.practice?.at ?? st.markedCompleteAt;
     if (!iso) continue;
     const t = Date.parse(iso);
     if (Number.isNaN(t)) continue;

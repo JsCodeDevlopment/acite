@@ -1,18 +1,14 @@
-"use client";
+'use client';
 
-import {
-  Example,
-  ExecutionTraceStep,
-  LineAnnotation,
-} from "@/lib/content/schemas";
-import { HighlightedLine } from "@/lib/content/shiki";
-import { getSimulator } from "@/lib/simulators";
-import { useCallback, useState } from "react";
-import { CodePlayer } from "./code-player";
-import { DynamicInputForm } from "./dynamic-input-form";
-import { hasBespokeVisualizer } from "./visualizers";
+import { Example, ExecutionTraceStep, LineAnnotation } from '@/lib/content/schemas';
+import { HighlightedLine } from '@/lib/content/shiki';
+import { useSimulation } from '@/hooks/use-simulation';
+import { CodePlayer } from './code-player';
+import { DynamicInputForm } from './dynamic-input-form';
+import { hasBespokeVisualizer } from './visualizers';
 
 interface Props {
+  lineMap?: Record<number,number>;
   lines: HighlightedLine[];
   annotations: LineAnnotation[];
   conceptTitles: Record<string, string>;
@@ -26,67 +22,33 @@ interface Props {
 }
 
 export function DynamicPlayerWrapper(props: Props) {
-  const [dynamicTrace, setDynamicTrace] = useState<
-    ExecutionTraceStep[] | undefined
-  >(undefined);
-  const [shouldAutoPlay, setShouldAutoPlay] = useState(false);
-
-  const isBespoke = hasBespokeVisualizer(props.problemSlug);
-
-  const handleRun = useCallback(
-    (...args: unknown[]) => {
-      if (props.simulatorCode) {
-        try {
-          const dynamicSim = new Function(
-            "...args",
-            `const simulate = ${props.simulatorCode};
-             return typeof simulate === 'function' ? simulate(...args) : null;`,
-          );
-
-          const trace = dynamicSim(...args);
-
-          if (trace && Array.isArray(trace) && trace.length > 0) {
-            setDynamicTrace(trace);
-            setShouldAutoPlay(true);
-            return;
-          }
-        } catch (err) {
-          console.error("Erro ao executar simulador dinâmico:", err);
-        }
-      }
-
-      const simulator = getSimulator(props.problemSlug, props.solutionSlug);
-      if (simulator) {
-        const trace = simulator(...args);
-        if (trace.length > 0) {
-          setDynamicTrace(trace);
-          setShouldAutoPlay(true);
-        }
-      }
-    },
-    [props.problemSlug, props.solutionSlug, props.simulatorCode],
+  const { trace, run, reset, message } = useSimulation(
+    props.problemSlug,
+    props.solutionSlug,
+    props.simulatorCode,
+    props.lineMap,
   );
-
-  const handleReset = useCallback(() => {
-    setDynamicTrace(undefined);
-    setShouldAutoPlay(false);
-  }, []);
-
+  const isBespoke = hasBespokeVisualizer(props.problemSlug);
   return (
     <div className="flex flex-col">
-      {isBespoke && (
+      {isBespoke && !props.readOnlyExplanationMd && (
         <DynamicInputForm
-          onRun={handleRun}
-          onReset={handleReset}
+          onRun={run}
+          onReset={reset}
           problemSlug={props.problemSlug}
           examples={props.examples}
         />
       )}
 
+      {message && (
+        <p role="status" className="p-4 text-sm">
+          {message}
+        </p>
+      )}
       <CodePlayer
         {...props}
-        executionTrace={dynamicTrace || props.executionTrace}
-        autoPlay={shouldAutoPlay}
+        executionTrace={trace || props.executionTrace}
+        autoPlay={!!trace || props.autoPlay}
       />
     </div>
   );

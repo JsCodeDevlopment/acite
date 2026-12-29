@@ -1,3 +1,4 @@
+import { translatedSteps } from "@/lib/content/translated-steps";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
@@ -12,7 +13,6 @@ import { DynamicPlayerWrapper } from "@/components/code-player/dynamic-player-wr
 import { ComplexityBadge } from "@/components/complexity/complexity-badge";
 import { DailyChallengeTabVisit } from "@/components/gamification/daily-challenge-tab-visit";
 import { JsonLdScript } from "@/components/seo/json-ld";
-import { MarkdownArticle } from "@/components/markdown/markdown-article";
 import { SolutionLanguageSelect } from "@/components/solution/solution-language-select";
 import { SolutionVisitTracker } from "@/components/solution/solution-visit-tracker";
 import { MermaidRenderer } from "@/components/markdown/mermaid-renderer";
@@ -30,7 +30,6 @@ import {
   LANGUAGE_LABEL_PT,
   LANGUAGE_ORDER_FOR_UI,
   LANGUAGE_READ_ONLY_PANEL_MD,
-  isLineSyncLanguage,
   normalizeLanguage,
 } from "@/lib/content/language";
 import { getAllProblems, getConcept, getProblem } from "@/lib/content/loader";
@@ -131,8 +130,8 @@ export default async function SolutionPage({
   const code = solution.codeByLanguage[resolvedLang];
   if (code === undefined || code === null) notFound();
 
-  const lineSynced = isLineSyncLanguage(resolvedLang);
-  const playerAnnotations = lineSynced ? solution.annotations : [];
+  const {annotations:playerAnnotations,lines:lineMap} = translatedSteps(solution,resolvedLang);
+  const lineSynced = playerAnnotations.length > 0;
   const readOnlyExplanationMd = lineSynced
     ? undefined
     : LANGUAGE_READ_ONLY_PANEL_MD;
@@ -236,7 +235,7 @@ export default async function SolutionPage({
         >
           <SolutionLanguageSelect
             available={availableLanguages}
-            value={resolvedLang}
+            value={resolvedLang} synchronized={lineSynced}
           />
         </Suspense>
         <span className="text-xs text-zinc-500">
@@ -258,15 +257,16 @@ export default async function SolutionPage({
         </>
       ) : null}
 
-      <DynamicPlayerWrapper
+      <DynamicPlayerWrapper key={[slug,solutionSlug,resolvedLang].join("/")}
         lines={lines}
+        lineMap={lineMap}
         annotations={playerAnnotations}
         conceptTitles={conceptTitles}
         readOnlyExplanationMd={readOnlyExplanationMd}
         executionTrace={lineSynced ? (solution.executionTrace ?? []) : []}
         problemSlug={problem.meta.slug}
         solutionSlug={solutionSlug}
-        simulatorCode={solution.meta.simulatorCode}
+        simulatorCode={lineSynced ? solution.meta.simulatorCode : undefined}
         examples={problem.meta.examples}
       />
 

@@ -21,6 +21,7 @@ function mergeStudy(local: ProblemStudyState, server: ProblemStudyState): Proble
   const mergedLast =
     Object.keys(lastLines).length > 0 ? lastLines : undefined;
   return {
+    practice: (local.practice?.at ?? '') > (server.practice?.at ?? '') ? local.practice : server.practice,
     visitedAt: latestIso(local.visitedAt, server.visitedAt),
     openedSolutions: [...opened],
     markedCompleteAt: latestIso(local.markedCompleteAt, server.markedCompleteAt),

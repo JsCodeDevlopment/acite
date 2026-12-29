@@ -5,17 +5,17 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   LANGUAGE_LABEL_PT,
   LANGUAGE_ORDER_FOR_UI,
-  isLineSyncLanguage,
 } from '@/lib/content/language';
 import type { Language } from '@/lib/content/schemas';
 
 interface Props {
   available: Language[];
   value: Language;
+  synchronized: boolean;
 }
 
 /** Select de linguagem ligado a `?lang=` (persiste ao partilhar o URL). */
-export function SolutionLanguageSelect({ available, value }: Props) {
+export function SolutionLanguageSelect({ available, value, synchronized }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -39,7 +39,7 @@ export function SolutionLanguageSelect({ available, value }: Props) {
           id="solution-lang"
           value={value}
           onChange={(e) => onChange(e.target.value as Language)}
-          className="text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1 font-mono tabular-nums"
+          className="text-sm rounded-none border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-1 font-mono tabular-nums"
         >
           {sorted.map((lang) => (
             <option key={lang} value={lang}>
@@ -47,7 +47,7 @@ export function SolutionLanguageSelect({ available, value }: Props) {
             </option>
           ))}
         </select>
-        {!isLineSyncLanguage(value) ? (
+        {!synchronized ? (
           <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400/90">modo leitura</span>
         ) : null}
       </div>

@@ -8,14 +8,14 @@ import type { ProblemsCatalogProblem } from "@/lib/catalog/problem-card-model";
 import { loadProgressBlob } from "@/lib/progress/local-progress";
 import { getProblemSlugsDueForReview } from "@/lib/progress/review";
 
-const DAY_OPTIONS = [7, 14, 30] as const;
+const DAY_OPTIONS = [1, 3, 7, 14, 30] as const;
 
 interface Props {
   problems: ProblemsCatalogProblem[];
 }
 
 export function CatalogReviewSection({ problems }: Props) {
-  const [minDays, setMinDays] = useState<(typeof DAY_OPTIONS)[number]>(14);
+  const [minDays, setMinDays] = useState<(typeof DAY_OPTIONS)[number]>(1);
   const [revision, setRevision] = useState(0);
 
   useEffect(() => {
@@ -44,8 +44,8 @@ export function CatalogReviewSection({ problems }: Props) {
               Modo revisão
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Quando marcares problemas como concluídos no teu perfil local,
-              aparecem aqui sugestões para rever passados{" "}
+              Depois de estudar ou praticar,
+              você verá revisões vencidas há{" "}
               <span className="font-mono text-xs">{minDays}</span> dias ou mais.
               Escolhe o intervalo:
             </p>
@@ -57,8 +57,8 @@ export function CatalogReviewSection({ problems }: Props) {
                   onClick={() => setMinDays(d)}
                   className={
                     minDays === d
-                      ? "rounded-md border-2 border-primary bg-primary/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wide"
-                      : "rounded-md border border-border px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground hover:border-primary/40"
+                      ? "rounded-none border-2 border-primary bg-primary/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wide"
+                      : "rounded-none border border-border px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground hover:border-primary/40"
                   }
                 >
                   {d} dias
@@ -84,9 +84,9 @@ export function CatalogReviewSection({ problems }: Props) {
               Revisão sugerida
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Estes problemas foram marcados como concluídos há pelo menos{" "}
-              <span className="font-mono text-primary">{minDays}</span> dias —
-              vale refrescar o enunciado ou uma solução alternativa.
+              Último estudo ou prática há pelo menos{" "}
+              <span className="font-mono text-primary">{minDays}</span> dia(s).
+              Tente resolver sem consultar a solução.
             </p>
           </div>
         </div>
@@ -98,8 +98,8 @@ export function CatalogReviewSection({ problems }: Props) {
               onClick={() => setMinDays(d)}
               className={
                 minDays === d
-                  ? "rounded-md border-2 border-primary bg-background px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide"
-                  : "rounded-md border border-border bg-background/60 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground hover:border-primary/40"
+                  ? "rounded-none border-2 border-primary bg-background px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide"
+                  : "rounded-none border border-border bg-background/60 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground hover:border-primary/40"
               }
             >
               {d} d
@@ -111,8 +111,8 @@ export function CatalogReviewSection({ problems }: Props) {
         {reviewItems.map((p) => (
           <li key={p.slug}>
             <Link
-              href={`/problems/${p.slug}`}
-              className="block rounded-lg border border-border bg-background px-3 py-2 text-sm font-semibold uppercase tracking-tight hover:border-primary/50 transition-colors"
+              href={`/problems/${p.slug}?practice=1`}
+              className="block rounded-none border border-border bg-background px-3 py-2 text-sm font-semibold uppercase tracking-tight hover:border-primary/50 transition-colors"
             >
               {p.title}
             </Link>

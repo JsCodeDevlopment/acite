@@ -4,12 +4,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useState } from 'react';
 
 interface Props {
+  initialPractice?: boolean;
+  practice: React.ReactNode;
   statement: React.ReactNode;
   strategies: React.ReactNode;
   onTabVisited?: (tab: string) => void;
 }
 
-export function ProblemStudyTabs({ statement, strategies, onTabVisited }: Props) {
+export function ProblemStudyTabs({ initialPractice, practice, statement, strategies, onTabVisited }: Props) {
   const [, setVisited] = useState<Set<string>>(new Set(['statement']));
 
   const handleValueChange = (value: string) => {
@@ -22,11 +24,12 @@ export function ProblemStudyTabs({ statement, strategies, onTabVisited }: Props)
   };
 
   return (
-    <Tabs defaultValue="statement" className="w-full" onValueChange={handleValueChange}>
+    <Tabs defaultValue={initialPractice ? "practice" : "statement"} className="w-full" onValueChange={handleValueChange}>
       <TabsList className="flex w-full flex-wrap h-auto gap-1 p-1">
         <TabsTrigger value="statement" className="flex-1 min-w-[8rem]">
           Enunciado
         </TabsTrigger>
+        <TabsTrigger value="practice" className="flex-1 min-w-[8rem]">Praticar</TabsTrigger>
         <TabsTrigger value="strategies" className="flex-1 min-w-[8rem]">
           Soluções
         </TabsTrigger>
@@ -34,6 +37,7 @@ export function ProblemStudyTabs({ statement, strategies, onTabVisited }: Props)
       <TabsContent value="statement" className="mt-6">
         {statement}
       </TabsContent>
+      <TabsContent value="practice" className="mt-6">{practice}</TabsContent>
       <TabsContent value="strategies" className="mt-6">
         {strategies}
       </TabsContent>

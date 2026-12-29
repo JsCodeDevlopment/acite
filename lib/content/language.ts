@@ -60,5 +60,10 @@ export function isLineSyncLanguage(lang: Language): boolean {
 
 /** Texto exibido quando a sintaxe escolhida não partilha a mesma numeração com as anotações (TypeScript-canónico). */
 export const LANGUAGE_READ_ONLY_PANEL_MD =
-  'O **passeio linha‑a‑linha** está alinhado com as versões em **TypeScript**, **JavaScript**, **Go** e **Rust** (a mesma «forma» de chaves).\n\n' +
-  'Nesta sintaxe verás apenas o código completo; escolhe **TypeScript**, **JavaScript**, **Go** ou **Rust** no menu ao lado para a explicação por passos sincronizada com o código.';
+  'Esta implementação está disponível para leitura. Selecione **TypeScript** para acompanhar a explicação passo a passo.';
+
+export function canSync(lang: Language, code: string, canonical: string, annotations: {line:number}[]) {
+  const length = code.trimEnd().split('\n').length;
+  return isLineSyncLanguage(lang) && length === canonical.trimEnd().split('\n').length &&
+    annotations.length > 0 && annotations.every(a => a.line > 0 && a.line <= length);
+}

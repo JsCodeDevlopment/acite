@@ -1,3 +1,5 @@
+import { primers } from '@/lib/content/study-path';
+import { PracticeLab } from '@/components/problem/practice-lab';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
@@ -14,7 +16,6 @@ import { MarkdownArticle } from '@/components/markdown/markdown-article';
 import { DifficultyBadge } from '@/components/catalog/difficulty-badge';
 import { ComplexityBadge } from '@/components/complexity/complexity-badge';
 import { RequireAuth } from '@/components/auth/require-auth';
-import { MermaidRenderer } from '@/components/markdown/mermaid-renderer';
 import { ProblemStudyCompletionBar } from '@/components/problem/problem-study-completion-bar';
 import { ProblemStudyTabs } from '@/components/problem/problem-study-tabs';
 import { DailyChallengeTabVisit } from '@/components/gamification/daily-challenge-tab-visit';
@@ -65,7 +66,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   });
 }
 
-export default async function ProblemPage({ params }: { params: Promise<Params> }) {
+export default async function ProblemPage({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<{practice?:string}> }) {
   const { slug } = await params;
   const problem = await getProblem(slug);
   if (!problem) notFound();
@@ -104,9 +105,11 @@ export default async function ProblemPage({ params }: { params: Promise<Params> 
         </Card>
       ) : null}
 
-      <MermaidRenderer containerId={`problem-statement-${slug}`} />
-      <article
-        id={`problem-statement-${slug}`}
+      {prereqs.map(c => primers[c.slug] && <details key={c.slug} className="mb-4 border border-border p-4">
+        <summary className="cursor-pointer font-semibold">Fundamento rápido · {c.title}</summary>
+        <p className="mt-3 leading-7">{primers[c.slug]}</p>
+      </details>)}
+      <MarkdownArticle html={problem.descriptionHtml}
         className="prose prose-zinc dark:prose-invert max-w-none mb-10
                    prose-h2:text-xl prose-h2:font-semibold prose-h2:tracking-tight
                    prose-code:text-blue-600 dark:prose-code:text-blue-400
@@ -222,6 +225,8 @@ export default async function ProblemPage({ params }: { params: Promise<Params> 
 
       {strategiesLocked ? (
         <div className="py-12 border-y border-dashed border-zinc-200 dark:border-zinc-800 my-10 bg-zinc-50/50 dark:bg-zinc-900/20">
+          <p className="mb-4 leading-7">{firstParagraph(problem.descriptionHtml)}</p>
+          {problem.meta.examples[0] && <pre className="mb-5 whitespace-pre-wrap break-all text-sm">{problem.meta.examples[0].input} → {problem.meta.examples[0].output}</pre>}
           <UpgradePrompt
             context="Conteúdo e Soluções Pro"
             problemSlug={slug}
@@ -232,13 +237,15 @@ export default async function ProblemPage({ params }: { params: Promise<Params> 
         <>
           <DailyChallengeTabVisit tab="statement" />
           <ProblemStudyTabs
+            initialPractice={(await searchParams).practice === "1"}
+            practice={<PracticeLab key={slug} slug={slug} />}
             statement={statement}
             strategies={strategies}
           />
         </>
       )}
 
-      <ProblemStudyCompletionBar problemSlug={slug} solutionCount={problem.solutions.length} />
+      {!strategiesLocked && <ProblemStudyCompletionBar problemSlug={slug} />}
 
       <ContentNavigation
         sectionLabel="Navegar problemas"

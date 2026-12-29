@@ -12,6 +12,14 @@ export const ProblemStudyStateSchema = z.object({
   openedSolutions: z.array(slugKey).max(80).default([]),
   /** Opção manual «Concluí o estudo deste problema» */
   markedCompleteAt: iso,
+  practice: z.object({
+    at: z.string().datetime(),
+    lastPass: z.string().datetime().optional(),
+    attempts: z.number().int().positive(),
+    streak: z.number().int().nonnegative(),
+    outcome: z.enum(['retry','assisted','independent','mastered']),
+    next: z.string().datetime(),
+  }).optional(),
   /** Última linha activa no player por slug de solução (retoma leitura). */
   lastLinesBySolution: z
     .record(slugKey, z.number().int().positive().max(500_000))

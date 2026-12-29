@@ -1,3 +1,4 @@
+import { drills } from '@/lib/practice/drills';
 import { eq } from "drizzle-orm";
 import { ArrowLeft, Trash2, User } from "lucide-react";
 import type { Metadata } from "next";
@@ -127,8 +128,8 @@ export default async function ProfilePage() {
       const blob = ProgressBlobSchema.parse(data);
       const problems = Object.values(blob.problems);
 
-      completedProblems = problems.filter((p) => !!p.markedCompleteAt).length;
-      inProgressProblems = problems.filter((p) => !p.markedCompleteAt).length;
+      completedProblems = problems.filter((p) => !!(p.markedCompleteAt || p.practice?.lastPass)).length;
+      inProgressProblems = problems.filter((p) => !p.markedCompleteAt && !p.practice?.lastPass).length;
       solutionsOpened = problems.reduce(
         (acc, p) => acc + (p.openedSolutions?.length || 0),
         0,
@@ -142,7 +143,7 @@ export default async function ProfilePage() {
   const testMap = new Map(allTests.map(t => [t.slug, t]));
 
   const allProblems = await getAllProblems();
-  const problemTitles: Record<string, string> = {};
+  const problemTitles: Record<string, string> = Object.fromEntries(drills.map(d=>[d.slug,d.goal]));
   for (const p of allProblems) {
     problemTitles[p.meta.slug] = p.meta.title;
   }

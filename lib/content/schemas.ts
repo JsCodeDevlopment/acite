@@ -20,6 +20,9 @@ export const CATEGORIES = [
   'queues',
   'recursion',
   'sorting',
+  'trie',
+  'heap',
+  'shortest-path',
 ] as const;
 
 export const LANGUAGES = [

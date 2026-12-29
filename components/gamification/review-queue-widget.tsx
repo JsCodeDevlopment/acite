@@ -38,12 +38,12 @@ export function ReviewQueueWidget({ problemTitles }: ReviewQueueWidgetProps) {
       const now = Date.now();
       const reviewItems: ReviewItem[] = [];
 
-      for (const interval of REVIEW_INTERVALS) {
+      for (const interval of [...REVIEW_INTERVALS].reverse()) {
         const slugs = getProblemSlugsDueForReview(blob, interval.days, now);
         for (const slug of slugs) {
           if (reviewItems.some((r) => r.slug === slug)) continue;
 
-          const completedAt = blob.problems[slug]?.markedCompleteAt;
+          const completedAt = blob.problems[slug]?.practice?.at ?? blob.problems[slug]?.markedCompleteAt;
           const daysAgo = completedAt
             ? Math.round((now - Date.parse(completedAt)) / 86_400_000)
             : interval.days;
@@ -87,7 +87,7 @@ export function ReviewQueueWidget({ problemTitles }: ReviewQueueWidgetProps) {
 
       <p className="mb-4 text-sm text-muted-foreground max-w-2xl">
         Problemas que já estudaste e que estão no momento ideal para revisão.
-        Rever consolida o conhecimento e protege a tua streak.
+        Refaça o exercício sem dicas para avançar o intervalo.
       </p>
 
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
@@ -99,7 +99,7 @@ export function ReviewQueueWidget({ problemTitles }: ReviewQueueWidgetProps) {
             transition={{ delay: idx * 0.08, duration: 0.3 }}
           >
             <Link
-              href={`/problems/${item.slug}`}
+              href={item.slug.startsWith("pratica-")?"/practice/"+item.slug:`/problems/${item.slug}?practice=1`}
               className="group flex items-center gap-4 border-2 border-border bg-background p-4 transition-all hover:border-orange-500/40 hover:bg-orange-500/[0.03]"
             >
               <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-border bg-muted/30 transition-colors group-hover:border-orange-500/30 group-hover:bg-orange-500/10">

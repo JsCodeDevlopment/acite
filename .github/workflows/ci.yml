@@ -42,9 +42,12 @@ jobs:
       - name: Seed Database
         run: pnpm db:seed
         env:
+          ACITE_CI_FIXTURES: "1"
           DATABASE_URL: postgresql://postgres:password@localhost:5432/algoria_db
 
       - run: pnpm validate:content
+        env:
+          DATABASE_URL: postgresql://postgres:password@localhost:5432/algoria_db
 
       - run: pnpm lint
 

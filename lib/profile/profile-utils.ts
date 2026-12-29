@@ -50,7 +50,7 @@ export function processUserProgress(progressData: string | null) {
       const blob = ProgressBlobSchema.parse(data);
       const problems = Object.values(blob.problems);
 
-      completedProblems = problems.filter((p) => !!p.markedCompleteAt).length;
+      completedProblems = problems.filter((p) => !!(p.markedCompleteAt || p.practice?.lastPass)).length;
       solutionsOpened = problems.reduce(
         (acc, p) => acc + (p.openedSolutions?.length || 0),
         0,

@@ -1,3 +1,4 @@
+import { prerequisites, studyExamples, systemsTrack } from './study-path';
 /**
  * ContentRepository — camada de abstração para leitura de conteúdo.
  *
@@ -68,7 +69,7 @@ export interface ContentRepository {
 import { renderMarkdown } from './markdown';
 import { db } from '@/lib/db';
 import { contents } from '@/lib/db/schema';
-import { and, eq, count, desc } from 'drizzle-orm';
+import { and, eq, count, desc, inArray } from 'drizzle-orm';
 import type { CoursePackParsed, TechnicalTest } from './schemas';
 
 type ContentRow = typeof contents.$inferSelect;
@@ -145,12 +146,21 @@ class DbContentRepository implements ContentRepository {
     return row ? this.hydrateEngineeringWork(row) : null;
   }
 
+  private async availableSystemsTrack() {
+    const rows = await db.select({slug:contents.slug}).from(contents).where(
+      and(eq(contents.type,'problem'), eq(contents.status,'PUBLISHED'), inArray(contents.slug,systemsTrack.problemSlugs))
+    );
+    return rows.length === systemsTrack.problemSlugs.length ? systemsTrack : null;
+  }
+
   async getAllStudyTracks(): Promise<StudyTrackFile[]> {
     const rows = await db
       .select()
       .from(contents)
       .where(and(eq(contents.type, 'track'), eq(contents.status, 'PUBLISHED')));
-    return rows.map((r) => r.metadata as unknown as StudyTrackFile);
+    const tracks = rows.map((r) => r.metadata as unknown as StudyTrackFile);
+    if (!tracks.some(t => t.slug === systemsTrack.slug) && await this.availableSystemsTrack()) tracks.push(systemsTrack);
+    return tracks;
   }
 
   async getStudyTrack(slug: string): Promise<StudyTrackFile | null> {
@@ -159,7 +169,7 @@ class DbContentRepository implements ContentRepository {
       .from(contents)
       .where(and(eq(contents.slug, slug), eq(contents.type, 'track'), eq(contents.status, 'PUBLISHED')))
       .limit(1);
-    return row ? (row.metadata as unknown as StudyTrackFile) : null;
+    return row ? (row.metadata as unknown as StudyTrackFile) : slug === systemsTrack.slug ? this.availableSystemsTrack() : null;
   }
 
   async getChangelogHtml(): Promise<string | null> {
@@ -271,13 +281,13 @@ class DbContentRepository implements ContentRepository {
         slug: row.slug,
         title: row.title,
         difficulty: (meta.difficulty as Difficulty) || 'medium',
-        categories: (meta.categories as Category[]) || [],
-        prerequisites: (meta.prerequisites as string[]) ?? [],
-        examples: (meta.examples as Example[]) ?? [],
+        categories: ((meta.categories as string[]) ?? []).map(c=>c==='graph'?'graphs':c) as Category[],
+        prerequisites: prerequisites((meta.prerequisites as string[]) ?? []),
+        examples: studyExamples(row.slug, (meta.examples as Example[]) ?? []),
         constraints: (meta.constraints as string[]) ?? [],
         tags: (meta.tags as string[]) ?? [],
         estimatedMinutes: (meta.estimatedMinutes as number) ?? 15,
-        recommendedOrder: meta.recommendedOrder as number | undefined,
+        recommendedOrder: systemsTrack.problemSlugs.includes(row.slug) ? 17 + systemsTrack.problemSlugs.indexOf(row.slug) : meta.recommendedOrder as number | undefined,
         hasBespokeVisualizer: (meta.hasBespokeVisualizer as boolean) ?? false,
         access: row.access as ContentAccess,
       },

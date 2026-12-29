@@ -4,6 +4,7 @@ import { Clock } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState, useDeferredValue } from "react";
 
+import { PracticeSummary } from "./practice-summary";
 import { CatalogReviewSection } from "@/components/catalog/catalog-review-section";
 import { DifficultyBadge } from "@/components/catalog/difficulty-badge";
 import { ProblemStatusBadge } from "@/components/catalog/problem-status-badge";
@@ -93,6 +94,7 @@ export function ProblemsCatalogClient({ problems }: Props) {
           </p>
         </header>
 
+        <PracticeSummary problems={problems} />
         <CatalogReviewSection problems={problems} />
 
         <div className="mb-10 flex flex-col gap-4 rounded-none border border-border bg-card/40 p-4 backdrop-blur-sm lg:flex-row lg:flex-wrap lg:items-end">

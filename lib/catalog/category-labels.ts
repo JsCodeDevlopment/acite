@@ -18,6 +18,9 @@ const CATEGORY_LABEL_PT: Record<Category, string> = {
   stacks: 'Pilhas',
   queues: 'Filas',
   recursion: 'Recursão',
+  trie: 'Árvores de prefixos',
+  heap: 'Heaps',
+  'shortest-path': 'Caminho mínimo',
   sorting: 'Ordenação',
 };
 

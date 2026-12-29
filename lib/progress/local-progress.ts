@@ -126,14 +126,15 @@ export function toggleProblemMarkedComplete(problemSlug: string): ProgressBlob {
   return blob;
 }
 
-export function getStudyStatus(problemSlug: string, solutionCount: number): StudyStatus {
+export function getStudyStatus(problemSlug: string, _solutionCount: number): StudyStatus {
+  void _solutionCount; // Mantido por compatibilidade com os cartões do catálogo.
   const blob = loadProgressBlob();
   const st = blob.problems[problemSlug];
   if (!st) return 'not_started';
 
   const opened = new Set(st.openedSolutions ?? []);
   if (st.markedCompleteAt) return 'completed';
-  if (solutionCount > 0 && opened.size >= solutionCount) return 'completed';
+  if (st.practice?.lastPass) return 'completed';
   if (st.visitedAt || opened.size > 0) return 'in_progress';
   return 'not_started';
 }
